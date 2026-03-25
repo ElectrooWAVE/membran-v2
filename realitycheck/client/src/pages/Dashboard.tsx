@@ -239,7 +239,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="h-screen w-full relative overflow-hidden flex flex-col text-zinc-100 font-sans selection:bg-zinc-800">
+    <div className="h-screen w-full relative overflow-hidden flex flex-col font-[var(--rc-font-body)] selection:bg-[#1C1F35]" style={{ color: 'var(--rc-text-primary)' }}>
       <AnimatedBackground />
       
       {/* ── TOP BAR ──────────────────────────────────────────── */}
@@ -247,24 +247,60 @@ export default function Dashboard() {
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        className="flex-shrink-0 flex items-center justify-between px-6 py-4 cyber-panel z-20 shadow-[0_4px_25px_rgba(255,0,60,0.15)]"
+        className="flex-shrink-0 flex items-center justify-between px-6 z-20"
+        style={{
+          background: 'rgba(10, 11, 18, 0.95)',
+          backdropFilter: 'blur(20px)',
+          borderBottom: '1px solid rgba(0, 245, 228, 0.15)',
+          height: '56px',
+          position: 'sticky',
+          top: 0,
+        }}
       >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-none bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] flex items-center justify-center font-bold text-xs uppercase shadow-[0_0_10px_rgba(0,243,255,0.5)]">
-            RC
-          </div>
-          <h1 className="text-[16px] font-bold tracking-widest text-[#ff003c] uppercase cyber-glitch">RealityCheck</h1>
-          {online ? <Wifi size={14} className="text-[#00f3ff] ml-2 drop-shadow-[0_0_5px_#00f3ff]" /> : <WifiOff size={14} className="text-[#ff003c] ml-2 drop-shadow-[0_0_5px_#ff003c]" />}
+          <span style={{
+            display: 'inline-block',
+            width: '8px',
+            height: '8px',
+            background: 'var(--rc-neon-cyan)',
+            borderRadius: '50%',
+            boxShadow: 'var(--rc-glow-cyan)',
+            animation: 'pulse 2s ease-in-out infinite',
+          }} />
+          <h1 style={{
+            fontFamily: 'var(--rc-font-display)',
+            fontWeight: 700,
+            fontSize: '15px',
+            letterSpacing: '0.12em',
+            color: 'var(--rc-neon-cyan)',
+            textTransform: 'uppercase' as const,
+          }}>REALITYCHECK</h1>
+          {online ? <Wifi size={14} style={{ color: 'var(--rc-neon-green)' }} /> : <WifiOff size={14} style={{ color: 'var(--rc-neon-red)' }} />}
         </div>
         
         <div className="flex items-center gap-4">
-          <Link to="/tracker" className="cyber-btn px-4 py-2 text-xs flex items-center gap-2 hover:-translate-y-1 transition-transform">
+          <Link to="/tracker" className="cyber-btn px-4 py-2 text-xs flex items-center gap-2 no-underline hover:-translate-y-0.5 transition-transform">
             <Activity size={14} /> RAW FEED
           </Link>
-          <span className="px-3 py-1 bg-[#00f3ff]/10 border border-[#00f3ff]/30 text-[11px] font-bold tracking-widest text-[#00f3ff] uppercase drop-shadow-[0_0_5px_#00f3ff]">
+          <span style={{
+            padding: '4px 10px',
+            background: 'rgba(0,245,228,0.08)',
+            border: '1px solid rgba(0,245,228,0.15)',
+            borderRadius: '4px',
+            fontFamily: 'var(--rc-font-display)',
+            fontSize: '11px',
+            letterSpacing: '0.08em',
+            color: 'var(--rc-text-accent)',
+          }}>
             {weekTag.replace('week.', '')}
           </span>
-          <button className="text-[#ff003c]/60 hover:text-[#ff003c] hover:drop-shadow-[0_0_8px_#ff003c] transition-all hover:scale-110 active:scale-95" onClick={signOut} title="Sign Out">
+          <button 
+            style={{ color: 'var(--rc-text-secondary)', background: 'none', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+            onClick={signOut} 
+            title="Sign Out"
+            onMouseEnter={e => (e.currentTarget.style.color = 'var(--rc-neon-red)')}
+            onMouseLeave={e => (e.currentTarget.style.color = 'var(--rc-text-secondary)')}
+          >
             <LogOut size={16} />
           </button>
         </div>
@@ -275,59 +311,86 @@ export default function Dashboard() {
         variants={containerVars}
         initial="hidden"
         animate="show"
-        className="flex-shrink-0 grid grid-cols-2 lg:grid-cols-4 px-6 gap-6 py-4 z-20"
+        className="flex-shrink-0 grid grid-cols-2 lg:grid-cols-4 z-20"
+        style={{
+          background: 'var(--rc-bg-deep)',
+          borderBottom: '1px solid var(--rc-border-subtle)',
+          padding: 0,
+        }}
       >
-        <motion.div variants={itemVars} className="cyber-card p-5 flex flex-col justify-center relative group overflow-hidden hover:border-[#00f3ff] hover:shadow-[0_0_15px_rgba(0,243,255,0.4)]">
-          <div className="flex items-center gap-2 mb-2 z-10">
-            <Target size={14} className="text-[#00f3ff]" />
-            <span className="text-[10px] text-[#00f3ff] uppercase tracking-widest font-bold drop-shadow-[0_0_5px_#00f3ff]">Goals Logged</span>
+        {/* Goals Logged */}
+        <motion.div variants={itemVars} style={{ padding: '12px 24px', borderRight: '1px solid var(--rc-border-subtle)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <div className="flex items-center gap-2">
+            <Target size={12} style={{ color: 'var(--rc-text-tertiary)' }} />
+            <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '9px', letterSpacing: '0.15em', color: 'var(--rc-text-tertiary)', textTransform: 'uppercase' }}>Goals Logged</span>
           </div>
-          <span className="text-3xl font-bold tracking-tight text-white z-10 drop-shadow-[0_0_8px_#fff]">{goals.length}</span>
+          <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '28px', fontWeight: 700, lineHeight: 1, color: 'var(--rc-text-primary)' }}>{goals.length}</span>
         </motion.div>
         
-        <motion.div variants={itemVars} className="cyber-card p-5 flex flex-col justify-center relative group hover:border-[#39ff14] hover:shadow-[0_0_15px_rgba(57,255,20,0.4)]">
-          <div className="flex items-center gap-2 mb-2 z-10">
-             <div className="w-2 h-2 rounded-none bg-[#39ff14] shadow-[0_0_8px_#39ff14]" />
-            <span className="text-[10px] text-[#39ff14] uppercase tracking-widest font-bold drop-shadow-[0_0_5px_#39ff14]">Completed</span>
+        {/* Completed */}
+        <motion.div variants={itemVars} style={{ padding: '12px 24px', borderRight: '1px solid var(--rc-border-subtle)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 size={12} style={{ color: 'var(--rc-text-tertiary)' }} />
+            <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '9px', letterSpacing: '0.15em', color: 'var(--rc-text-tertiary)', textTransform: 'uppercase' }}>Completed</span>
           </div>
-          <span className="text-3xl font-bold tracking-tight text-[#39ff14] z-10 drop-shadow-[0_0_8px_#39ff14]">{completed}</span>
+          <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '28px', fontWeight: 700, lineHeight: 1, color: 'var(--rc-neon-green)', textShadow: '0 0 8px rgba(57,255,111,0.5)' }}>{completed}</span>
         </motion.div>
 
-        <motion.div variants={itemVars} className="cyber-card p-5 flex flex-col justify-center relative group hover:border-[#ff003c] hover:shadow-[0_0_15px_rgba(255,0,60,0.4)]">
-          <div className="flex items-center gap-2 mb-2 z-10">
-            <div className="w-2 h-2 rounded-none bg-[#ff003c] shadow-[0_0_8px_#ff003c]" />
-            <span className="text-[10px] text-[#ff003c] uppercase tracking-widest font-bold drop-shadow-[0_0_5px_#ff003c]">Missed</span>
+        {/* Missed */}
+        <motion.div variants={itemVars} style={{ padding: '12px 24px', borderRight: '1px solid var(--rc-border-subtle)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <div className="flex items-center gap-2">
+            <XCircle size={12} style={{ color: 'var(--rc-text-tertiary)' }} />
+            <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '9px', letterSpacing: '0.15em', color: 'var(--rc-text-tertiary)', textTransform: 'uppercase' }}>Missed</span>
           </div>
-          <span className="text-3xl font-bold tracking-tight text-[#ff003c] z-10 drop-shadow-[0_0_8px_#ff003c]">{missed}</span>
+          <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '28px', fontWeight: 700, lineHeight: 1, color: 'var(--rc-neon-red)', textShadow: '0 0 8px rgba(255,69,103,0.5)' }}>{missed}</span>
         </motion.div>
 
-        <motion.div variants={itemVars} className="cyber-card p-5 flex flex-col justify-center relative group hover:border-[#fcee0a] hover:shadow-[0_0_15px_rgba(252,238,10,0.4)]">
-          <div className="flex items-center gap-2 mb-2 z-10">
-             <Activity size={14} className="text-[#fcee0a]" />
-            <span className="text-[10px] text-[#fcee0a] uppercase tracking-widest font-bold drop-shadow-[0_0_5px_#fcee0a]">Tracked Apps</span>
+        {/* Tracked Apps */}
+        <motion.div variants={itemVars} style={{ padding: '12px 24px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <div className="flex items-center gap-2">
+            <Activity size={12} style={{ color: 'var(--rc-text-tertiary)' }} />
+            <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '9px', letterSpacing: '0.15em', color: 'var(--rc-text-tertiary)', textTransform: 'uppercase' }}>Tracked Apps</span>
           </div>
-          <span className="text-3xl font-bold tracking-tight text-white z-10 drop-shadow-[0_0_8px_#fff]">{avgScreenTimeStr}</span>
+          <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '28px', fontWeight: 700, lineHeight: 1, color: 'var(--rc-neon-blue)' }}>{avgScreenTimeStr}</span>
         </motion.div>
       </motion.div>
 
       {/* ── MAIN CONTENT: ROWS 2 & 3 ─────────────────────────── */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative z-10 px-6 pb-6 gap-6">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative z-10 px-6 pb-6 gap-6 pt-6">
         
         {/* ROW 2: LEFT PANEL (Graph) */}
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.4 }}
-          className="lg:flex-1 h-[50vh] lg:h-full flex flex-col relative cyber-card overflow-hidden shadow-[0_0_30px_rgba(0,243,255,0.1)]"
+          className="lg:flex-1 h-[50vh] lg:h-full flex flex-col relative overflow-hidden"
+          style={{
+            background: 'var(--rc-bg-deep)',
+            border: '1px solid var(--rc-border-subtle)',
+            borderRadius: '8px',
+          }}
         >
           <div className="absolute top-6 left-6 z-10 pointer-events-none">
-            <h2 className="text-lg font-bold tracking-widest text-[#00f3ff] mb-1 cyber-glitch uppercase">Behavioral Graph</h2>
-            <p className="text-[11px] text-[#00f3ff]/60 uppercase tracking-widest font-bold">Mapping intentionality</p>
+            <h2 style={{
+              fontFamily: 'var(--rc-font-display)',
+              fontSize: '10px',
+              fontWeight: 500,
+              letterSpacing: '0.2em',
+              textTransform: 'uppercase',
+              color: 'var(--rc-text-accent)',
+              marginBottom: '4px',
+            }}>Behavioral Graph</h2>
+            <p style={{
+              fontFamily: 'var(--rc-font-display)',
+              fontSize: '9px',
+              letterSpacing: '0.15em',
+              color: 'var(--rc-text-tertiary)',
+            }}>MAPPING INTENTIONALITY</p>
           </div>
           
           {loadingInitial ? (
             <div className="flex-1 flex items-center justify-center">
-              <Loader2 className="animate-spin text-[#00f3ff]" size={32} />
+              <Loader2 className="animate-spin" size={32} style={{ color: 'var(--rc-neon-cyan)' }} />
             </div>
           ) : (
              <GraphVisualizer 
@@ -343,30 +406,42 @@ export default function Dashboard() {
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.5 }}
-          className="lg:w-[400px] h-[50vh] lg:h-full flex flex-col cyber-card overflow-hidden relative z-10 shadow-[0_0_30px_rgba(255,0,60,0.1)]"
+          className="lg:w-[400px] h-[50vh] lg:h-full flex flex-col overflow-hidden relative z-10"
+          style={{
+            background: 'var(--rc-bg-deep)',
+            border: '1px solid var(--rc-border-subtle)',
+            borderRadius: '8px',
+          }}
         >
           
-          <div className="flex p-3 gap-2 flex-shrink-0 bg-[#050510] border-b border-[#00f3ff]/30 relative z-20">
+          {/* Tab Bar */}
+          <div className="flex gap-1 flex-shrink-0 relative z-20" style={{
+            padding: '8px 12px',
+            background: 'var(--rc-bg-deep)',
+            borderBottom: '1px solid var(--rc-border-subtle)',
+          }}>
             {['goals', 'report', 'simulator', 'calendar'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => tab === 'simulator' ? navigate('/simulator') : setActiveTab(tab as any)}
-                className={`relative flex-1 py-2 px-3 text-[13px] font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-2 z-10 ${
-                  activeTab === tab ? 'text-white' : 'text-[#00f3ff]/50 hover:text-[#00f3ff]'
-                }`}
+                className="relative flex-1 py-2 px-2 flex items-center justify-center gap-1.5 z-10 transition-colors"
+                style={{
+                  fontFamily: 'var(--rc-font-display)',
+                  fontSize: '11px',
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  fontWeight: 500,
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: activeTab === tab ? 'var(--rc-neon-cyan)' : 'var(--rc-text-secondary)',
+                  borderBottom: activeTab === tab ? '2px solid var(--rc-neon-cyan)' : '2px solid transparent',
+                }}
               >
-                {activeTab === tab && (
-                  <motion.div
-                    layoutId="activeTabIndicator"
-                    className="absolute inset-0 bg-[#ff003c]/20 border border-[#ff003c] -z-10 shadow-[0_0_15px_rgba(255,0,60,0.4)] clip-path-polygon"
-                    style={{ clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' }}
-                    transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
-                  />
-                )}
-                {tab === 'goals' && <Target size={14} className={activeTab === tab ? 'text-white' : ''} />}
-                {tab === 'report' && <FileText size={14} className={activeTab === tab ? 'text-white' : ''} />}
-                {tab === 'simulator' && <BarChart2 size={14} className={activeTab === tab ? 'text-white' : ''} />}
-                {tab === 'calendar' && <Calendar size={14} className={activeTab === tab ? 'text-white' : ''} />}
+                {tab === 'goals' && <Target size={12} />}
+                {tab === 'report' && <FileText size={12} />}
+                {tab === 'simulator' && <BarChart2 size={12} />}
+                {tab === 'calendar' && <Calendar size={12} />}
                 {tab}
               </button>
             ))}
@@ -392,77 +467,125 @@ export default function Dashboard() {
                   {/* Streak Display */}
                   <StreakDisplay />
 
-                  {/* Embedded Goal Input */}
-                  <div className="bg-[#050510] border border-[#ff003c]/30 p-4 focus-within:border-[#ff003c] transition-colors relative isolate clip-path-polygon" style={{ clipPath: 'polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px)' }}>
+                  {/* Goal Input */}
+                  <div style={{
+                    background: 'var(--rc-bg-surface)',
+                    border: '1px solid var(--rc-border-subtle)',
+                    borderRadius: '8px',
+                    padding: '16px',
+                    transition: 'border-color 0.2s',
+                  }}>
                     <form onSubmit={handleSubmit} className="flex flex-col">
                       <textarea
-                        className="w-full bg-transparent text-[#00f3ff] placeholder:text-[#00f3ff]/30 border-none text-[14px] leading-relaxed focus:ring-0 resize-none outline-none pb-3 font-mono"
-                        placeholder="Log a new tactical intention..."
+                        style={{
+                          width: '100%',
+                          background: 'var(--rc-bg-deep)',
+                          color: 'var(--rc-text-primary)',
+                          border: '1px solid var(--rc-border-subtle)',
+                          borderRadius: '6px',
+                          padding: '10px 12px',
+                          fontSize: '13px',
+                          fontFamily: 'var(--rc-font-body)',
+                          resize: 'none',
+                          outline: 'none',
+                        }}
+                        placeholder="Log a new goal..."
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
                         rows={2}
                         required
                       />
-                      <div className="flex justify-between items-center border-t border-[#ff003c]/30 pt-3">
+                      <div className="flex justify-between items-center pt-3" style={{ borderTop: '1px solid var(--rc-border-subtle)', marginTop: '12px' }}>
                         <select
-                          className="bg-transparent text-[11px] tracking-wider uppercase font-bold text-[#fcee0a] outline-none hover:text-[#fcee0a]/80 transition-colors cursor-pointer appearance-none"
+                          style={{
+                            background: 'transparent',
+                            fontSize: '11px',
+                            letterSpacing: '0.1em',
+                            textTransform: 'uppercase',
+                            fontFamily: 'var(--rc-font-display)',
+                            fontWeight: 500,
+                            color: 'var(--rc-neon-violet)',
+                            outline: 'none',
+                            border: 'none',
+                            cursor: 'pointer',
+                          }}
                           value={domain}
                           onChange={(e) => setDomain(e.target.value)}
                         >
-                          {DOMAINS.map((d) => <option key={d} value={d} className="bg-[#050510]">{d}</option>)}
+                          {DOMAINS.map((d) => <option key={d} value={d} style={{ background: 'var(--rc-bg-surface)' }}>{d}</option>)}
                         </select>
                         <button
                           type="submit"
                           disabled={submitting || !content.trim()}
-                          className="cyber-btn danger px-5 py-2 font-bold text-[12px] flex items-center gap-2 transform active:scale-95 disabled:opacity-50"
+                          className="cyber-btn px-5 py-2 flex items-center gap-2 disabled:opacity-40"
+                          style={{ fontSize: '12px', fontWeight: 700 }}
                         >
-                          {submitting ? <Loader2 size={14} className="animate-spin" /> : 'Execute'}
+                          {submitting ? <Loader2 size={14} className="animate-spin" /> : 'Submit'}
                         </button>
                       </div>
                     </form>
                   </div>
 
                   {/* Goals Feed */}
-                  <motion.div variants={containerVars} initial="hidden" animate="show" className="space-y-3">
+                  <motion.div variants={containerVars} initial="hidden" animate="show" className="space-y-2">
                     {loadingInitial ? (
-                      [1,2,3].map(i => <div key={i} className="h-24 bg-[#00f3ff]/10 border border-[#00f3ff]/20 animate-pulse" />)
+                      [1,2,3].map(i => <div key={i} style={{ height: '80px', background: 'var(--rc-bg-surface)', border: '1px solid var(--rc-border-subtle)', borderRadius: '6px', animation: 'shimmer 1.5s infinite', backgroundSize: '200% 100%', backgroundImage: `linear-gradient(90deg, var(--rc-bg-surface) 25%, var(--rc-bg-raised) 50%, var(--rc-bg-surface) 75%)` }} />)
                     ) : goals.length === 0 ? (
-                      <div className="text-center py-12 text-[#ff003c] font-mono text-[13px] uppercase tracking-widest opacity-80">No intentions set. Matrix empty.</div>
+                      <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--rc-text-tertiary)', fontFamily: 'var(--rc-font-display)', fontSize: '12px', letterSpacing: '0.15em', textTransform: 'uppercase' }}>No goals set. Matrix empty.</div>
                     ) : (
                       goals.map((goal) => (
                         <motion.div 
                           variants={itemVars}
                           key={goal.id} 
-                          className="group relative bg-[#0a0a1a] hover:bg-[#0f0f2a] border border-[#00f3ff]/20 hover:border-[#00f3ff]/60 p-5 flex flex-col gap-3 transition-colors overflow-hidden"
-                          style={{ clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' }}
+                          className="group relative transition-colors overflow-hidden"
+                          style={{
+                            background: 'var(--rc-bg-surface)',
+                            border: '1px solid var(--rc-border-subtle)',
+                            borderLeft: `3px solid ${goal.status === 'completed' ? 'var(--rc-neon-green)' : goal.status === 'missed' ? 'var(--rc-neon-red)' : 'var(--rc-text-tertiary)'}`,
+                            borderRadius: '0 6px 6px 0',
+                            padding: '8px 12px',
+                          }}
                         >
-                          <div className="absolute top-0 left-0 w-1 h-full bg-[#00f3ff] group-hover:shadow-[0_0_10px_#00f3ff] transition-all"/>
-                          <div className="flex justify-between items-start pl-2">
-                            <span className="text-[9px] uppercase font-bold tracking-[0.2em] text-[#fcee0a]">{goal.domain}</span>
-                            <span className={`text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 ${
-                              goal.status === 'completed' ? 'text-[#39ff14] bg-[#39ff14]/10 border border-[#39ff14]/30 shadow-[0_0_5px_rgba(57,255,20,0.3)]' :
-                              goal.status === 'missed' ? 'text-[#ff003c] bg-[#ff003c]/10 border border-[#ff003c]/30 shadow-[0_0_5px_rgba(255,0,60,0.3)]' :
-                              'text-[#00f3ff] bg-[#00f3ff]/10 border border-[#00f3ff]/30'
-                            }`}>
+                          <div className="flex justify-between items-start mb-1">
+                            <span style={{
+                              fontFamily: 'var(--rc-font-display)',
+                              fontSize: '9px',
+                              textTransform: 'uppercase',
+                              fontWeight: 600,
+                              letterSpacing: '0.18em',
+                              color: 'var(--rc-text-tertiary)',
+                            }}>{goal.domain}</span>
+                            <span style={{
+                              fontFamily: 'var(--rc-font-display)',
+                              fontSize: '9px',
+                              letterSpacing: '0.12em',
+                              textTransform: 'uppercase',
+                              fontWeight: 600,
+                              padding: '2px 7px',
+                              borderRadius: '3px',
+                              ...(goal.status === 'completed' ? { background: 'rgba(57,255,111,0.1)', color: 'var(--rc-neon-green)', border: '1px solid rgba(57,255,111,0.3)' } :
+                                goal.status === 'missed' ? { background: 'rgba(255,69,103,0.1)', color: 'var(--rc-neon-red)', border: '1px solid rgba(255,69,103,0.3)' } :
+                                { background: 'rgba(77,159,255,0.1)', color: 'var(--rc-neon-blue)', border: '1px solid rgba(77,159,255,0.3)' })
+                            }}>
                               {goal.status}
                             </span>
                           </div>
-                          <p className="text-[14px] text-white leading-relaxed font-mono pl-2">{goal.content}</p>
+                          <p style={{ fontSize: '13px', color: 'var(--rc-text-primary)', lineHeight: 1.5 }}>{goal.content}</p>
                           
-                          <div className="flex gap-2 pt-2 mt-1 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity pl-2">
+                          <div className="flex gap-2 pt-2 mt-1 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
                             {goal.status !== 'completed' && (
-                              <button onClick={() => updateStatus(goal.id, 'completed')} className="text-[#39ff14] hover:bg-[#39ff14]/20 bg-[#39ff14]/10 border border-[#39ff14]/50 py-1.5 px-3 text-[11px] font-bold uppercase transition-colors flex items-center gap-1">
-                                <CheckCircle2 size={12}/> Done
+                              <button onClick={() => updateStatus(goal.id, 'completed')} style={{ color: 'var(--rc-neon-green)', background: 'rgba(57,255,111,0.08)', border: '1px solid rgba(57,255,111,0.3)', padding: '4px 8px', fontSize: '10px', fontFamily: 'var(--rc-font-display)', letterSpacing: '0.1em', textTransform: 'uppercase', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <CheckCircle2 size={11}/> Done
                               </button>
                             )}
                             {goal.status !== 'missed' && (
-                              <button onClick={() => updateStatus(goal.id, 'missed')} className="text-[#ff003c] hover:bg-[#ff003c]/20 bg-[#ff003c]/10 border border-[#ff003c]/50 py-1.5 px-3 text-[11px] font-bold uppercase transition-colors flex items-center gap-1">
-                                <XCircle size={12}/> Missed
+                              <button onClick={() => updateStatus(goal.id, 'missed')} style={{ color: 'var(--rc-neon-red)', background: 'rgba(255,69,103,0.08)', border: '1px solid rgba(255,69,103,0.3)', padding: '4px 8px', fontSize: '10px', fontFamily: 'var(--rc-font-display)', letterSpacing: '0.1em', textTransform: 'uppercase', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <XCircle size={11}/> Missed
                               </button>
                             )}
                              {goal.status !== 'pending' && (
-                              <button onClick={() => updateStatus(goal.id, 'pending')} className="text-[#00f3ff] hover:bg-[#00f3ff]/20 bg-[#00f3ff]/10 border border-[#00f3ff]/50 py-1.5 px-3 text-[11px] font-bold uppercase transition-colors flex items-center gap-1 ml-auto">
-                                <Clock size={12}/> Reset
+                              <button onClick={() => updateStatus(goal.id, 'pending')} style={{ color: 'var(--rc-neon-blue)', background: 'rgba(77,159,255,0.08)', border: '1px solid rgba(77,159,255,0.3)', padding: '4px 8px', fontSize: '10px', fontFamily: 'var(--rc-font-display)', letterSpacing: '0.1em', textTransform: 'uppercase', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', marginLeft: 'auto' }}>
+                                <Clock size={11}/> Reset
                               </button>
                             )}
                           </div>

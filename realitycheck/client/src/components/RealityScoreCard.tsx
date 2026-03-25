@@ -22,31 +22,31 @@ interface ScoreData {
 }
 
 const GRADE_COLORS: Record<string, string> = {
-  S: '#39ff14',
-  A: '#00f3ff',
-  B: '#00f3ff',
-  C: '#fcee0a',
-  D: '#ff8c00',
-  F: '#ff003c',
+  S: '#39FF6F',
+  A: '#00F5E4',
+  B: '#4D9FFF',
+  C: '#FFB347',
+  D: '#FF4567',
+  F: '#FF4567',
 };
 
 function ringColor(score: number): string {
-  if (score >= 80) return '#39ff14';
-  if (score >= 50) return '#fcee0a';
-  return '#ff003c';
+  if (score >= 80) return '#39FF6F';
+  if (score >= 50) return '#FFB347';
+  return '#FF4567';
 }
 
 function ringGlow(score: number): string {
-  if (score >= 80) return 'rgba(57,255,20,0.4)';
-  if (score >= 50) return 'rgba(252,238,10,0.3)';
-  return 'rgba(255,0,60,0.4)';
+  if (score >= 80) return 'rgba(57,255,111,0.4)';
+  if (score >= 50) return 'rgba(255,179,71,0.3)';
+  return 'rgba(255,69,103,0.4)';
 }
 
 const BAR_CONFIG = [
-  { key: 'goalCompletion' as const, label: 'Goal Completion', max: 40, color: '#00f3ff' },
-  { key: 'screenTimeRatio' as const, label: 'Screen Ratio', max: 30, color: '#39ff14' },
-  { key: 'intentConsistency' as const, label: 'Consistency', max: 20, color: '#fcee0a' },
-  { key: 'streakBonus' as const, label: 'Streak Bonus', max: 10, color: '#f472b6' },
+  { key: 'goalCompletion' as const, label: 'Goal Completion', max: 40, color: '#00F5E4' },
+  { key: 'screenTimeRatio' as const, label: 'Screen Ratio', max: 30, color: '#39FF6F' },
+  { key: 'intentConsistency' as const, label: 'Consistency', max: 20, color: '#FFB347' },
+  { key: 'streakBonus' as const, label: 'Streak Bonus', max: 10, color: '#9B5CFF' },
 ];
 
 export default function RealityScoreCard() {
@@ -71,9 +71,13 @@ export default function RealityScoreCard() {
 
   if (loading) {
     return (
-      <div className="bg-[#0a0a1a] border border-[#00f3ff]/20 p-6 animate-pulse flex items-center justify-center h-48"
-        style={{ clipPath: 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)' }}>
-        <span className="text-zinc-600 font-mono text-xs">Computing Reality Score...</span>
+      <div className="animate-pulse flex items-center justify-center h-48" style={{
+        background: 'var(--rc-bg-deep)',
+        border: '1px solid var(--rc-border-subtle)',
+        borderRadius: '8px',
+        padding: '24px',
+      }}>
+        <span style={{ color: 'var(--rc-text-tertiary)', fontFamily: 'var(--rc-font-display)', fontSize: '12px' }}>Computing Reality Score...</span>
       </div>
     );
   }
@@ -86,11 +90,9 @@ export default function RealityScoreCard() {
   const circumference = 2 * Math.PI * 52;
   const offset = circumference - (score / 100) * circumference;
 
-  // Compute previous score for delta
   const prevScore = last_4_weeks.length >= 2 ? last_4_weeks[last_4_weeks.length - 2]?.score : undefined;
   const delta = prevScore !== undefined ? score - prevScore : undefined;
 
-  // Tips: gaps to max
   const tips: string[] = [];
   if (breakdown.goalCompletion < 40) {
     const needed = Math.ceil(((40 - breakdown.goalCompletion) / 40) * 7);
@@ -106,24 +108,25 @@ export default function RealityScoreCard() {
     tips.push(`Maintain ${Math.ceil((10 - breakdown.streakBonus) / 2)} more streaks: +${10 - breakdown.streakBonus} pts`);
   }
 
-  // Sparkline: normalize 4 weeks to 0–40 range
   const sparkScores = last_4_weeks.map(w => w.score);
   const sparkMin = Math.min(...sparkScores, 0);
   const sparkMax = Math.max(...sparkScores, 100);
   const sparkRange = sparkMax - sparkMin || 1;
 
   return (
-    <div
-      className="bg-[#0a0a1a] border border-[#00f3ff]/20 p-5 relative overflow-hidden"
-      style={{ clipPath: 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)' }}
-    >
+    <div style={{
+      background: 'var(--rc-bg-deep)',
+      border: '1px solid var(--rc-border-subtle)',
+      borderRadius: '8px',
+      padding: '20px',
+      position: 'relative',
+      overflow: 'hidden',
+    }}>
       <div className="flex items-start gap-5">
         {/* ── Ring ── */}
         <div className="relative flex-shrink-0 w-28 h-28">
           <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
-            {/* Bg ring */}
-            <circle cx="60" cy="60" r="52" fill="none" stroke="#1a1a2e" strokeWidth="8" />
-            {/* Score ring */}
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--rc-bg-surface)" strokeWidth="8" />
             <motion.circle
               cx="60" cy="60" r="52"
               fill="none"
@@ -137,15 +140,14 @@ export default function RealityScoreCard() {
               style={{ filter: `drop-shadow(0 0 8px ${glow})` }}
             />
           </svg>
-          {/* Center text */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span
-              className="text-3xl font-black font-mono tracking-tight"
-              style={{ color: GRADE_COLORS[grade] ?? color }}
+              className="text-3xl font-black tracking-tight"
+              style={{ color: GRADE_COLORS[grade] ?? color, fontFamily: 'var(--rc-font-display)' }}
             >
               {grade}
             </span>
-            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">
+            <span style={{ fontSize: '10px', fontFamily: 'var(--rc-font-display)', color: 'var(--rc-text-tertiary)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
               {score}/100
             </span>
           </div>
@@ -154,17 +156,16 @@ export default function RealityScoreCard() {
         {/* ── Right side ── */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <h3 className="font-mono text-[11px] text-[#00f3ff] uppercase tracking-[0.2em] font-bold">
+            <h3 style={{ fontFamily: 'var(--rc-font-display)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--rc-text-accent)', fontWeight: 500 }}>
               Reality Score
             </h3>
-            {/* Trend */}
-            {trend === 'improving' && <TrendingUp className="w-4 h-4 text-[#39ff14]" />}
-            {trend === 'declining' && <TrendingDown className="w-4 h-4 text-[#ff003c]" />}
-            {trend === 'stable' && <Minus className="w-4 h-4 text-zinc-500" />}
+            {trend === 'improving' && <TrendingUp className="w-4 h-4" style={{ color: 'var(--rc-neon-green)' }} />}
+            {trend === 'declining' && <TrendingDown className="w-4 h-4" style={{ color: 'var(--rc-neon-red)' }} />}
+            {trend === 'stable' && <Minus className="w-4 h-4" style={{ color: 'var(--rc-text-tertiary)' }} />}
           </div>
 
           {delta !== undefined && (
-            <span className={`text-[10px] font-mono ${delta >= 0 ? 'text-[#39ff14]' : 'text-[#ff003c]'}`}>
+            <span style={{ fontSize: '10px', fontFamily: 'var(--rc-font-display)', color: delta >= 0 ? 'var(--rc-neon-green)' : 'var(--rc-neon-red)' }}>
               vs last week: {delta >= 0 ? '+' : ''}{delta}
             </span>
           )}
@@ -176,8 +177,8 @@ export default function RealityScoreCard() {
               const pct = (val / max) * 100;
               return (
                 <div key={key} className="flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-zinc-500 w-20 truncate">{label}</span>
-                  <div className="flex-1 h-2 bg-[#1a1a2e] rounded-sm overflow-hidden">
+                  <span style={{ fontSize: '9px', fontFamily: 'var(--rc-font-display)', color: 'var(--rc-text-tertiary)', width: '80px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+                  <div className="flex-1 h-2 rounded-sm overflow-hidden" style={{ background: 'var(--rc-bg-surface)' }}>
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${pct}%` }}
@@ -186,7 +187,7 @@ export default function RealityScoreCard() {
                       style={{ backgroundColor: barColor, boxShadow: `0 0 6px ${barColor}40` }}
                     />
                   </div>
-                  <span className="text-[9px] font-mono text-zinc-600 w-12 text-right">
+                  <span style={{ fontSize: '9px', fontFamily: 'var(--rc-font-display)', color: 'var(--rc-text-tertiary)', width: '48px', textAlign: 'right' }}>
                     {val}/{max}
                   </span>
                 </div>
@@ -197,7 +198,7 @@ export default function RealityScoreCard() {
       </div>
 
       {/* ── AI Insight ── */}
-      <p className="mt-3 text-[11px] font-mono text-[#00f3ff]/70 italic leading-relaxed">
+      <p style={{ marginTop: '12px', fontSize: '11px', fontFamily: 'var(--rc-font-display)', color: 'var(--rc-text-secondary)', fontStyle: 'italic', lineHeight: 1.6 }}>
         {insight}
       </p>
 
@@ -214,11 +215,11 @@ export default function RealityScoreCard() {
                   transition={{ duration: 0.6, delay: i * 0.1 }}
                   className="w-full max-w-[24px] rounded-sm"
                   style={{
-                    backgroundColor: s >= 80 ? '#39ff14' : s >= 50 ? '#fcee0a' : '#ff003c',
+                    backgroundColor: s >= 80 ? '#39FF6F' : s >= 50 ? '#FFB347' : '#FF4567',
                     opacity: i === sparkScores.length - 1 ? 1 : 0.5,
                   }}
                 />
-                <span className="text-[7px] font-mono text-zinc-600">{s}</span>
+                <span style={{ fontSize: '7px', fontFamily: 'var(--rc-font-display)', color: 'var(--rc-text-tertiary)' }}>{s}</span>
               </div>
             );
           })}
@@ -227,10 +228,11 @@ export default function RealityScoreCard() {
 
       {/* ── Tips (collapsible) ── */}
       {tips.length > 0 && (
-        <div className="mt-3 border-t border-[#00f3ff]/10 pt-2">
+        <div className="mt-3 pt-2" style={{ borderTop: '1px solid var(--rc-border-subtle)' }}>
           <button
             onClick={() => setShowTips(!showTips)}
-            className="flex items-center gap-1.5 text-[10px] font-mono text-[#fcee0a] uppercase tracking-widest hover:text-[#fcee0a]/80 transition-colors"
+            className="flex items-center gap-1.5 transition-colors"
+            style={{ fontSize: '10px', fontFamily: 'var(--rc-font-display)', color: 'var(--rc-neon-amber)', letterSpacing: '0.15em', textTransform: 'uppercase', background: 'none', border: 'none', cursor: 'pointer' }}
           >
             <Lightbulb className="w-3 h-3" />
             Earn more points
@@ -247,8 +249,8 @@ export default function RealityScoreCard() {
               >
                 <ul className="mt-2 space-y-1">
                   {tips.map((tip, i) => (
-                    <li key={i} className="text-[10px] font-mono text-zinc-400 flex items-start gap-1.5">
-                      <span className="text-[#fcee0a] mt-0.5">→</span>
+                    <li key={i} className="flex items-start gap-1.5" style={{ fontSize: '10px', fontFamily: 'var(--rc-font-display)', color: 'var(--rc-text-secondary)' }}>
+                      <span style={{ color: 'var(--rc-neon-amber)', marginTop: '2px' }}>→</span>
                       {tip}
                     </li>
                   ))}

@@ -38,7 +38,6 @@ export default function Tracker() {
       });
       if (res.ok) {
         const json = await res.json();
-        // Sort newest first
         const sorted = (json.data?.nodes || []).sort((a: any, b: any) => {
           const tA = new Date(a.start_time || 0).getTime();
           const tB = new Date(b.start_time || 0).getTime();
@@ -63,9 +62,8 @@ export default function Tracker() {
     if (nodes.length === 0) return;
     setJudging(true);
     try {
-      // Invoke the Supabase Edge Function directly
       const { data, error } = await supabase.functions.invoke('tracker_judge', {
-        body: { nodes: nodes.slice(0, 50) } // Send just the top 50 recents to keep context sane
+        body: { nodes: nodes.slice(0, 50) }
       });
       if (error) {
         throw error;
@@ -78,7 +76,6 @@ export default function Tracker() {
     }
   };
 
-  // Auto-judge every 60 seconds
   useEffect(() => {
     if (nodes.length > 0 && !judgment && !judging) {
       requestJudgment();
@@ -88,23 +85,33 @@ export default function Tracker() {
   }, [nodes.length]);
 
   return (
-    <div className="h-screen w-full relative overflow-hidden flex flex-col text-zinc-100 font-sans">
+    <div className="h-screen w-full relative overflow-hidden flex flex-col" style={{ color: 'var(--rc-text-primary)', fontFamily: 'var(--rc-font-body)' }}>
       <AnimatedBackground />
 
-      <header className="flex-shrink-0 flex items-center justify-between px-6 py-4 cyber-panel z-20 shadow-[0_4px_25px_rgba(0,243,255,0.15)]">
+      <header className="flex-shrink-0 flex items-center justify-between px-6 z-20" style={{
+        background: 'rgba(10,11,18,0.95)',
+        backdropFilter: 'blur(20px)',
+        borderBottom: '1px solid var(--rc-border-mid)',
+        height: '56px',
+      }}>
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-none bg-[#ff003c]/20 border border-[#ff003c] text-[#ff003c] flex items-center justify-center font-bold shadow-[0_0_10px_rgba(255,0,60,0.5)]">
+          <div className="w-8 h-8 rounded-md flex items-center justify-center" style={{
+            background: 'rgba(155,92,255,0.1)',
+            border: '1px solid rgba(155,92,255,0.4)',
+            color: 'var(--rc-neon-violet)',
+          }}>
             <Eye size={16} />
           </div>
           <div>
-            <h1 className="text-[16px] font-bold tracking-widest text-[#00f3ff] uppercase cyber-glitch">Panopticon Tracker</h1>
-            <p className="text-[10px] text-zinc-400 tracking-[0.2em] uppercase font-semibold">Raw Reality Stream</p>
+            <h1 style={{ fontFamily: 'var(--rc-font-display)', fontSize: '14px', fontWeight: 700, letterSpacing: '0.12em', color: 'var(--rc-neon-cyan)', textTransform: 'uppercase' }}>Panopticon Tracker</h1>
+            <p style={{ fontFamily: 'var(--rc-font-display)', fontSize: '9px', letterSpacing: '0.2em', color: 'var(--rc-text-tertiary)', textTransform: 'uppercase' }}>Raw Reality Stream</p>
           </div>
         </div>
         <button 
           onClick={requestJudgment}
           disabled={judging || nodes.length === 0}
-          className="flex items-center gap-2 cyber-btn hover:-translate-y-1 transition-transform px-4 py-2 text-xs disabled:opacity-50 disabled:translate-y-0 disabled:hover:shadow-none"
+          className="cyber-btn flex items-center gap-2 px-4 py-2 disabled:opacity-40 transition-transform hover:-translate-y-0.5"
+          style={{ fontSize: '11px' }}
         >
           {judging ? <Loader2 size={14} className="animate-spin" /> : <ShieldAlert size={14} />}
           Force Evaluation
@@ -117,14 +124,15 @@ export default function Tracker() {
         <motion.div 
           initial={{ opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
-          className="lg:w-[400px] flex-shrink-0 flex flex-col cyber-card relative"
+          className="lg:w-[400px] flex-shrink-0 flex flex-col relative overflow-hidden"
+          style={{ background: 'var(--rc-bg-deep)', border: '1px solid var(--rc-border-subtle)', borderRadius: '8px' }}
         >
-          <div className="p-5 border-b border-[#00f3ff]/20 flex items-center justify-between bg-[#050510]">
-            <div className="flex items-center gap-2 text-[#00f3ff]">
+          <div className="p-5 flex items-center justify-between" style={{ borderBottom: '1px solid var(--rc-border-subtle)', background: 'var(--rc-bg-surface)' }}>
+            <div className="flex items-center gap-2" style={{ color: 'var(--rc-neon-cyan)' }}>
               <Cpu size={16} />
-              <span className="text-xs font-bold uppercase tracking-widest">Active Analysis</span>
+              <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '10px', fontWeight: 500, letterSpacing: '0.15em', textTransform: 'uppercase' }}>Active Analysis</span>
             </div>
-            {judging && <div className="w-2 h-2 bg-[#ff003c] rounded-full animate-pulse shadow-[0_0_10px_#ff003c]" />}
+            {judging && <div style={{ width: '8px', height: '8px', background: 'var(--rc-neon-violet)', borderRadius: '50%', animation: 'pulse 1.5s infinite', boxShadow: 'var(--rc-glow-violet)' }} />}
           </div>
           <div className="flex-1 p-6 relative flex flex-col items-center justify-center custom-scrollbar overflow-y-auto">
             <AnimatePresence mode="wait">
@@ -132,10 +140,10 @@ export default function Tracker() {
                 <motion.div 
                   key="loading"
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  className="flex flex-col items-center gap-4 text-[#ff003c]/80"
+                  className="flex flex-col items-center gap-4"
                 >
-                  <Activity size={32} className="animate-pulse text-[#00f3ff] drop-shadow-[0_0_10px_#00f3ff]" />
-                  <span className="text-xs uppercase tracking-widest font-semibold flex items-center gap-2 text-[#00f3ff]">Scanning matrix...</span>
+                  <Activity size={32} className="animate-pulse" style={{ color: 'var(--rc-neon-cyan)', filter: 'drop-shadow(0 0 10px rgba(0,245,228,0.4))' }} />
+                  <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '10px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--rc-neon-cyan)', display: 'flex', alignItems: 'center', gap: '8px' }}>Scanning matrix...</span>
                 </motion.div>
               ) : judgment ? (
                 <motion.div 
@@ -143,10 +151,10 @@ export default function Tracker() {
                   initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring' }}
                   className="w-full h-full"
                 >
-                  <p className="text-sm text-[#00f3ff] leading-relaxed font-mono whitespace-pre-wrap">{judgment}</p>
+                  <p style={{ fontSize: '13px', color: 'var(--rc-text-secondary)', fontFamily: 'var(--rc-font-display)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{judgment}</p>
                 </motion.div>
               ) : (
-                <motion.div key="empty" className="text-[#00f3ff]/40 font-mono text-xs uppercase tracking-widest">Awaiting telemetry datastream...</motion.div>
+                <motion.div key="empty" style={{ color: 'var(--rc-text-tertiary)', fontFamily: 'var(--rc-font-display)', fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Awaiting telemetry datastream...</motion.div>
               )}
             </AnimatePresence>
           </div>
@@ -156,43 +164,85 @@ export default function Tracker() {
         <motion.div 
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
-          className="lg:flex-1 flex flex-col cyber-card relative"
+          className="lg:flex-1 flex flex-col relative overflow-hidden"
+          style={{ background: 'var(--rc-bg-deep)', border: '1px solid var(--rc-border-subtle)', borderRadius: '8px' }}
         >
-          <div className="p-4 border-b border-[#00f3ff]/20 flex items-center justify-between text-[#00f3ff] bg-[#050510]">
+          <div className="p-4 flex items-center justify-between" style={{ borderBottom: '1px solid var(--rc-border-subtle)', background: 'var(--rc-bg-surface)' }}>
             <div className="flex items-center gap-2">
-              <Activity size={18} className="text-[#ff003c]" />
-              <span className="text-sm font-bold uppercase tracking-widest text-[#00f3ff]">Raw Log Stream</span>
+              <Activity size={18} style={{ color: 'var(--rc-neon-violet)' }} />
+              <span style={{ fontFamily: 'var(--rc-font-display)', fontSize: '11px', fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--rc-text-accent)' }}>Raw Log Stream</span>
             </div>
-            <span className="text-[10px] bg-[#00f3ff]/10 text-[#00f3ff] border border-[#00f3ff]/30 px-2 py-1 uppercase tracking-widest font-bold">
+            <span style={{
+              fontFamily: 'var(--rc-font-display)',
+              fontSize: '10px',
+              background: 'rgba(0,245,228,0.08)',
+              color: 'var(--rc-neon-cyan)',
+              border: '1px solid rgba(0,245,228,0.3)',
+              padding: '4px 8px',
+              borderRadius: '4px',
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              fontWeight: 600,
+            }}>
               {nodes.length} Entities
             </span>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6 custom-scrollbar bg-[#020205]">
+          <div className="flex-1 overflow-y-auto p-6 custom-scrollbar" style={{ background: 'var(--rc-bg-void)' }}>
             {loadingFeed ? (
-              <div className="flex justify-center py-10"><Loader2 className="animate-spin text-[#00f3ff]" /></div>
+              <div className="flex justify-center py-10"><Loader2 className="animate-spin" style={{ color: 'var(--rc-neon-cyan)' }} /></div>
             ) : nodes.length === 0 ? (
-              <div className="text-center text-[#ff003c] font-mono text-xs py-10 uppercase tracking-widest cyber-glitch">No tracked data found. Matrix barren.</div>
+              <div style={{ textAlign: 'center', color: 'var(--rc-text-tertiary)', fontFamily: 'var(--rc-font-display)', fontSize: '11px', padding: '40px 0', letterSpacing: '0.15em', textTransform: 'uppercase' }}>No tracked data found. Matrix barren.</div>
             ) : (
               <div className="flex flex-col gap-4">
                 {nodes.map((node, idx) => (
                   <motion.div 
                     initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: idx * 0.05 }}
                     key={node.id} 
-                    className="flex flex-col text-xs bg-[#0a0a15] border border-[#00f3ff]/20 p-4 font-mono hover:border-[#ff003c] hover:shadow-[0_0_15px_rgba(255,0,60,0.2)] transition-all group relative overflow-hidden"
+                    className="flex flex-col group relative overflow-hidden transition-all"
+                    style={{
+                      background: 'var(--rc-bg-surface)',
+                      border: '1px solid var(--rc-border-subtle)',
+                      borderRadius: '6px',
+                      padding: '16px',
+                      fontSize: '12px',
+                      fontFamily: 'var(--rc-font-display)',
+                    }}
                   >
-                    <div className="absolute top-0 right-0 w-16 h-[1px] bg-[#00f3ff] shadow-[0_0_10px_#00f3ff]" />
+                    {/* Top accent line */}
+                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1px', background: 'linear-gradient(90deg, var(--rc-neon-cyan), transparent)' }} />
+                    
                     <div className="flex justify-between items-start mb-2">
-                      <div className="bg-[#ff003c] text-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest shadow-[0_0_8px_rgba(255,0,60,0.6)]">
+                      <div style={{
+                        background: 'rgba(155,92,255,0.15)',
+                        color: 'var(--rc-neon-violet)',
+                        padding: '2px 8px',
+                        fontSize: '9px',
+                        fontWeight: 600,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        borderRadius: '3px',
+                        border: '1px solid rgba(155,92,255,0.3)',
+                      }}>
                         {node.type?.replace('type.', '') || 'SYS_EVENT'}
                       </div>
-                      <span className="text-[10px] text-[#00f3ff]/60 font-semibold">{new Date(node.start_time || node.timestamp || Date.now()).toLocaleTimeString()}</span>
+                      <span style={{ fontSize: '10px', color: 'var(--rc-text-tertiary)' }}>{new Date(node.start_time || node.timestamp || Date.now()).toLocaleTimeString()}</span>
                     </div>
                     
-                    <span className="text-white text-sm font-semibold mb-3">{node.label}</span>
+                    <span style={{ color: 'var(--rc-text-primary)', fontSize: '13px', fontWeight: 600, marginBottom: '12px' }}>{node.label}</span>
                     
                     {node.raw_data && Object.keys(node.raw_data).length > 0 && (
-                      <div className="p-3 bg-[#050510] border border-[#ff003c]/20 border-l-2 border-l-[#ff003c] overflow-x-auto text-[11px] text-[#00f3ff]/80 leading-relaxed group-hover:bg-[#08081a] relative z-10">
+                      <div style={{
+                        padding: '12px',
+                        background: 'var(--rc-bg-deep)',
+                        border: '1px solid var(--rc-border-subtle)',
+                        borderLeft: '2px solid var(--rc-neon-cyan)',
+                        borderRadius: '0 4px 4px 0',
+                        overflow: 'auto',
+                        fontSize: '11px',
+                        color: 'var(--rc-text-secondary)',
+                        lineHeight: 1.6,
+                      }}>
                         <pre>
                           {JSON.stringify(node.raw_data, null, 2)}
                         </pre>

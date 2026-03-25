@@ -21,15 +21,15 @@ router.get('/', authMiddleware, async (req: Request, res: Response) => {
   const weekTag = (req.query.week as string) || getCurrentWeekTag();
 
   try {
-    // Check cache: is there a recent score (<24h)?
-    const twentyFourAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    // Check cache: is there a recent score (<5 min)?
+    const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
 
     const { data: cached } = await supabaseAdmin
       .from('weekly_scores')
       .select('*')
       .eq('user_id', userId)
       .eq('week_tag', weekTag)
-      .gte('computed_at', twentyFourAgo)
+      .gte('computed_at', fiveMinAgo)
       .single();
 
     let current = cached;

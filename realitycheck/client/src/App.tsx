@@ -21,19 +21,22 @@ function AppContent() {
         toastOptions={{
           style: {
             borderRadius: '8px',
-            background: '#1e1e2e',
-            color: '#cdd6f4',
+            background: '#0F1120',
+            color: '#E8EAF6',
+            border: '1px solid rgba(0,245,228,0.15)',
+            fontFamily: "'Inter', system-ui, sans-serif",
+            fontSize: '13px',
           },
           error: {
             style: {
-              background: '#302030',
-              border: '1px solid #f38ba8',
+              background: '#0F1120',
+              border: '1px solid rgba(255,69,103,0.4)',
             },
           },
           success: {
             style: {
-              background: '#203030',
-              border: '1px solid #a6e3a1',
+              background: '#0F1120',
+              border: '1px solid rgba(57,255,111,0.4)',
             },
           },
         }}

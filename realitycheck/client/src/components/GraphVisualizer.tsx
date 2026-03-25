@@ -32,7 +32,7 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
         let baseSize = 25;
         if (n.type === 'type.goal') baseSize = 40;
         else if (n.type === 'type.screen-time') baseSize = 30;
-        else if (n.type === 'type.simulation') baseSize = 35;
+        else if (n.type === 'type.simulation') baseSize = 36;
 
         const size = isHub ? baseSize * 1.5 : baseSize;
 
@@ -61,14 +61,15 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
                 const l = ele.data('label') || ''; 
                 return l.length > 30 ? l.substring(0, 30) + '...' : l; 
             },
-            'color': '#fff',
-            'font-size': '12px',
+            'color': '#8892B0',
+            'font-size': '10px',
+            'font-family': 'JetBrains Mono, monospace',
             'text-valign': 'bottom',
             'text-margin-y': 6,
             'text-outline-width': 2,
-            'text-outline-color': '#09090b', /* zinc-950 */
-            'border-width': 1,
-            'border-color': 'rgba(255,255,255,0.1)',
+            'text-outline-color': '#050508',
+            'border-width': 2,
+            'border-color': 'rgba(255,255,255,0.06)',
           },
         },
         // Goal Nodes
@@ -78,11 +79,23 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
             'shape': 'ellipse',
             'width': 'data(size)',
             'height': 'data(size)',
-            'background-color': (ele) => {
+            'background-color': (ele: any) => {
               const status = ele.data('status');
-              if (status === 'completed') return '#10b981'; // zinc emerald
-              if (status === 'missed') return '#ef4444'; // zinc red
-              return '#52525b'; // zinc-600
+              if (status === 'completed') return '#0D2018';
+              if (status === 'missed') return '#200D12';
+              return '#1C1F35';
+            },
+            'border-color': (ele: any) => {
+              const status = ele.data('status');
+              if (status === 'completed') return '#39FF6F';
+              if (status === 'missed') return '#FF4567';
+              return '#4D9FFF';
+            },
+            'color': (ele: any) => {
+              const status = ele.data('status');
+              if (status === 'completed') return '#39FF6F';
+              if (status === 'missed') return '#FF4567';
+              return '#8892B0';
             },
           },
         },
@@ -93,7 +106,10 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
             'shape': 'ellipse',
             'width': 'data(size)',
             'height': 'data(size)',
-            'background-color': '#f59e0b', // zinc amber
+            'background-color': '#1A1408',
+            'border-color': '#FFB347',
+            'border-width': 1.5,
+            'color': '#8892B0',
           },
         },
         // Simulation Nodes
@@ -103,9 +119,10 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
             'shape': 'ellipse',
             'width': 'data(size)',
             'height': 'data(size)',
-            'background-color': '#8b5cf6', // simple purple
+            'background-color': '#170F2A',
             'border-width': 2,
-            'border-color': 'rgba(255,255,255,0.2)',
+            'border-color': '#9B5CFF',
+            'color': '#9B5CFF',
           },
         },
         // Outcome Nodes
@@ -113,26 +130,41 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
           selector: 'node[type="type.outcome"]',
           style: {
             'shape': 'ellipse',
-            'width': 'data(size)',
-            'height': 'data(size)',
-            'background-color': '#60A5FA', // Blue
+            'width': 26,
+            'height': 26,
+            'background-color': '#0A1020',
+            'border-width': 1,
+            'border-color': '#4D9FFF',
+            'color': '#4D9FFF',
           },
         },
         // Hub Highlighting
         {
           selector: 'node[?isHub]',
           style: {
-            'border-color': '#ffffff',
-            'border-width': 2,
+            'border-width': 3,
           } as any, 
+        },
+        // You node (center)
+        {
+          selector: 'node[id="user"]',
+          style: {
+            'background-color': '#0F1120',
+            'border-color': '#00F5E4',
+            'border-width': 2.5,
+            'width': 52,
+            'height': 52,
+            'color': '#00F5E4',
+            'font-weight': 700,
+          } as any,
         },
         // Edges
         {
           selector: 'edge',
           style: {
-            'width': 1.5,
-            'line-color': '#27272a', /* zinc-800 */
-            'target-arrow-color': '#27272a',
+            'width': 0.75,
+            'line-color': 'rgba(0,245,228,0.12)',
+            'target-arrow-color': 'rgba(0,245,228,0.25)',
             'target-arrow-shape': 'triangle',
             'curve-style': 'bezier',
             'opacity': 0.8,
@@ -206,7 +238,7 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       {graphData.nodes.length === 0 ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94A3B8' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#4A5478', fontFamily: "'JetBrains Mono', monospace", fontSize: '12px', letterSpacing: '0.1em' }}>
           <p>Log your first goal to start building your graph</p>
         </div>
       ) : (
@@ -223,21 +255,22 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
             left: hoveredNode.x,
             top: hoveredNode.y,
             transform: 'translate(-50%, -100%)',
-            backgroundColor: 'rgba(15, 23, 42, 0.9)',
-            color: '#F8FAFC',
+            backgroundColor: 'rgba(15, 17, 32, 0.95)',
+            color: '#E8EAF6',
             padding: '8px 12px',
             borderRadius: '6px',
             fontSize: '12px',
+            fontFamily: "'JetBrains Mono', monospace",
             pointerEvents: 'none',
             zIndex: 10,
             whiteSpace: 'nowrap',
-            border: '1px solid #334155',
-            boxShadow: '0 4px 6px rgba(0,0,0,0.3)',
+            border: '1px solid rgba(0, 245, 228, 0.15)',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.4), 0 0 8px rgba(0,245,228,0.1)',
           }}
         >
           <strong>{hoveredNode.label}</strong>
           <br />
-          <span style={{ color: '#94A3B8', fontSize: '10px' }}>ID: {hoveredNode.id}</span>
+          <span style={{ color: '#4A5478', fontSize: '10px' }}>ID: {hoveredNode.id}</span>
         </div>
       )}
     </div>

@@ -117,8 +117,7 @@ export async function computeWeeklyRealityScore(
     .from('goals')
     .select('id, status')
     .eq('user_id', userId)
-    .gte('created_at', `${start}T00:00:00.000Z`)
-    .lt('created_at', `${endNextStr}T00:00:00.000Z`);
+    .eq('week_tag', weekTag);
 
   const totalGoals = allGoals?.length ?? 0;
   const completedGoals = allGoals?.filter(g => g.status === 'completed').length ?? 0;
