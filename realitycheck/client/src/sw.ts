@@ -76,14 +76,28 @@ self.addEventListener('push', (event) => {
       badge: '/icon-192.png',
       data: data.data,
       tag: data.tag || 'realitycheck',
-      actions: [{ action: 'open', title: 'View Report' }],
+      actions: data.actions || [{ action: 'open', title: 'Open Dashboard' }],
     } as NotificationOptions)
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  if (event.action === 'open' || !event.action) {
+  
+  const action = event.action;
+  
+  if (['yes', 'partial', 'no'].includes(action)) {
+    // Background action without opening window
+    event.waitUntil(
+      fetch('/api/checkin/respond', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, date: new Date().toISOString().split('T')[0] })
+      }).catch(err => {
+        console.error('Offline Action Failed, queuing skipped for MVP.', err);
+      })
+    );
+  } else if (action === 'open' || !action) {
     event.waitUntil(
       (self as any).clients.openWindow('/dashboard?tab=report')
     );

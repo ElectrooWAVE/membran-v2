@@ -16,7 +16,7 @@ export async function sendPushToUser(
   userId: string,
   title: string,
   body: string,
-  data?: Record<string, unknown>
+  options?: { data?: Record<string, unknown>; tag?: string; actions?: Array<{action: string; title: string}> }
 ): Promise<boolean> {
   try {
     // Fetch subscription from Supabase
@@ -38,8 +38,9 @@ export async function sendPushToUser(
       body,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      data,
-      tag: 'nightly-report',
+      data: options?.data,
+      tag: options?.tag || 'realitycheck',
+      actions: options?.actions,
       renotify: true,
     });
 
@@ -71,7 +72,7 @@ export async function sendPushToUser(
 
         if (row?.subscription) {
           const subscription = row.subscription as webpush.PushSubscription;
-          const payload = JSON.stringify({ title, body, icon: '/icon-192.png', badge: '/icon-192.png', data, tag: 'nightly-report', renotify: true });
+          const payload = JSON.stringify({ title, body, icon: '/icon-192.png', badge: '/icon-192.png', data: options?.data, tag: options?.tag || 'realitycheck', actions: options?.actions, renotify: true });
           await webpush.sendNotification(subscription, payload);
           return true;
         }

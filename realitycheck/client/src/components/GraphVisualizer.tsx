@@ -15,10 +15,12 @@ interface GraphVisualizerProps {
 export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleClick }: GraphVisualizerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<cytoscape.Core | null>(null);
+  const destroyedRef = useRef(false);
   const [hoveredNode, setHoveredNode] = useState<{ label: string; id: string; x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
+    destroyedRef.current = false;
 
     // Convert data to Cytoscape elements
     const elements: cytoscape.ElementDefinition[] = [
@@ -169,18 +171,22 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
     });
 
     cy.on('mouseover', 'node', (evt) => {
+      if (destroyedRef.current) return;
       const node = evt.target;
-      const boundingBox = node.renderedBoundingBox();
-      setHoveredNode({
-        id: node.data('id'),
-        label: node.data('label'),
-        x: boundingBox.x1 + (boundingBox.w / 2),
-        y: boundingBox.y1 - 10,
-      });
-      document.body.style.cursor = 'pointer';
+      try {
+        const boundingBox = node.renderedBoundingBox();
+        setHoveredNode({
+          id: node.data('id'),
+          label: node.data('label'),
+          x: boundingBox.x1 + (boundingBox.w / 2),
+          y: boundingBox.y1 - 10,
+        });
+        document.body.style.cursor = 'pointer';
+      } catch { /* node destroyed mid-hover */ }
     });
 
     cy.on('mouseout', 'node', () => {
+      if (destroyedRef.current) return;
       setHoveredNode(null);
       document.body.style.cursor = 'default';
     });
@@ -192,6 +198,7 @@ export default function GraphVisualizer({ graphData, onNodeClick, onNodeDoubleCl
     cyRef.current = cy;
 
     return () => {
+      destroyedRef.current = true;
       cy.destroy();
     };
   }, [graphData, onNodeClick, onNodeDoubleClick]);

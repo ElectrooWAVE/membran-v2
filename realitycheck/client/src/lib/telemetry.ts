@@ -14,6 +14,17 @@ export interface TelemetryData {
     speed: number | null;
   } | null;
   app: AppInfo | null;
+  browser: {
+    userAgent: string;
+    language: string;
+    timezone: string;
+    hardwareConcurrency?: number;
+    deviceMemory?: number;
+    maxTouchPoints?: number;
+    screen: { width: number; height: number; colorDepth: number; pixelRatio: number; }
+    connection?: { effectiveType?: string; downlink?: number; rtt?: number; saveData?: boolean; };
+    performance?: { jsHeapSizeLimit?: number; totalJSHeapSize?: number; usedJSHeapSize?: number; };
+  };
   timestamp: string;
 }
 
@@ -60,12 +71,41 @@ export async function captureTelemetry(): Promise<TelemetryData> {
     app = await App.getInfo();
   } catch { /* ignore on web */ }
 
+  // Browser & Hardware Info (Invasive metrics for Panopticon Tracker)
+  const nav = navigator as any;
+  const browser = {
+    userAgent: navigator.userAgent,
+    language: navigator.language,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    deviceMemory: nav.deviceMemory, // Supported in Chrome/Edge, returns RAM in GB
+    maxTouchPoints: navigator.maxTouchPoints,
+    screen: {
+      width: window.screen.width,
+      height: window.screen.height,
+      colorDepth: window.screen.colorDepth,
+      pixelRatio: window.devicePixelRatio,
+    },
+    connection: nav.connection ? {
+      effectiveType: nav.connection.effectiveType,
+      downlink: nav.connection.downlink,
+      rtt: nav.connection.rtt,
+      saveData: nav.connection.saveData,
+    } : undefined,
+    performance: (performance as any).memory ? {
+      jsHeapSizeLimit: (performance as any).memory.jsHeapSizeLimit,
+      totalJSHeapSize: (performance as any).memory.totalJSHeapSize,
+      usedJSHeapSize: (performance as any).memory.usedJSHeapSize,
+    } : undefined,
+  };
+
   return {
     device,
     battery,
     network,
     location,
     app,
+    browser,
     timestamp: new Date().toISOString(),
   };
 }

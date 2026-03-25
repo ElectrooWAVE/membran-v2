@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { enqueueItem } from '../lib/offlineQueue';
 import { syncOfflineQueue } from '../lib/syncManager';
 import NotificationPrompt from '../components/NotificationPrompt';
 import RealityReport from '../components/RealityReport';
+import DailyRitual from '../components/DailyRitual';
+import StreakDisplay from '../components/StreakDisplay';
+import RealityScoreCard from '../components/RealityScoreCard';
+import { HeatMapCalendar } from '../components/HeatMapCalendar';
 import GraphVisualizer, { type GraphData } from '../components/GraphVisualizer';
 import AnimatedBackground from '../components/AnimatedBackground';
 import toast from 'react-hot-toast';
@@ -21,7 +25,8 @@ import {
   Activity,
   CheckCircle2,
   XCircle,
-  Clock
+  Clock,
+  Calendar
 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -62,7 +67,7 @@ export default function Dashboard() {
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [online, setOnline] = useState(navigator.onLine);
   
-  const [activeTab, setActiveTab] = useState<'goals' | 'report' | 'simulator'>('goals');
+  const [activeTab, setActiveTab] = useState<'goals' | 'report' | 'simulator' | 'calendar'>('goals');
 
   const weekTag = getWeekTag();
   const token = session?.access_token ?? '';
@@ -230,7 +235,7 @@ export default function Dashboard() {
   };
   const itemVars = {
     hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
+    show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 24 } }
   };
 
   return (
@@ -242,21 +247,24 @@ export default function Dashboard() {
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        className="flex-shrink-0 flex items-center justify-between px-6 py-4 glass-panel z-20"
+        className="flex-shrink-0 flex items-center justify-between px-6 py-4 cyber-panel z-20 shadow-[0_4px_25px_rgba(255,0,60,0.15)]"
       >
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-white to-zinc-400 text-black flex items-center justify-center font-bold text-xs uppercase shadow-lg shadow-white/10">
+          <div className="w-8 h-8 rounded-none bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] flex items-center justify-center font-bold text-xs uppercase shadow-[0_0_10px_rgba(0,243,255,0.5)]">
             RC
           </div>
-          <h1 className="text-[16px] font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white to-zinc-400">RealityCheck</h1>
-          {online ? <Wifi size={14} className="text-zinc-500 ml-2" /> : <WifiOff size={14} className="text-red-500 ml-2" />}
+          <h1 className="text-[16px] font-bold tracking-widest text-[#ff003c] uppercase cyber-glitch">RealityCheck</h1>
+          {online ? <Wifi size={14} className="text-[#00f3ff] ml-2 drop-shadow-[0_0_5px_#00f3ff]" /> : <WifiOff size={14} className="text-[#ff003c] ml-2 drop-shadow-[0_0_5px_#ff003c]" />}
         </div>
         
         <div className="flex items-center gap-4">
-          <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-medium tracking-widest text-zinc-400 backdrop-blur-md">
+          <Link to="/tracker" className="cyber-btn px-4 py-2 text-xs flex items-center gap-2 hover:-translate-y-1 transition-transform">
+            <Activity size={14} /> RAW FEED
+          </Link>
+          <span className="px-3 py-1 bg-[#00f3ff]/10 border border-[#00f3ff]/30 text-[11px] font-bold tracking-widest text-[#00f3ff] uppercase drop-shadow-[0_0_5px_#00f3ff]">
             {weekTag.replace('week.', '')}
           </span>
-          <button className="text-zinc-500 hover:text-white transition-colors hover:scale-110 active:scale-95" onClick={signOut} title="Sign Out">
+          <button className="text-[#ff003c]/60 hover:text-[#ff003c] hover:drop-shadow-[0_0_8px_#ff003c] transition-all hover:scale-110 active:scale-95" onClick={signOut} title="Sign Out">
             <LogOut size={16} />
           </button>
         </div>
@@ -269,40 +277,36 @@ export default function Dashboard() {
         animate="show"
         className="flex-shrink-0 grid grid-cols-2 lg:grid-cols-4 px-6 gap-6 py-4 z-20"
       >
-        <motion.div variants={itemVars} className="glass-card rounded-2xl p-5 flex flex-col justify-center relative group overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <motion.div variants={itemVars} className="cyber-card p-5 flex flex-col justify-center relative group overflow-hidden hover:border-[#00f3ff] hover:shadow-[0_0_15px_rgba(0,243,255,0.4)]">
           <div className="flex items-center gap-2 mb-2 z-10">
-            <Target size={14} className="text-zinc-400" />
-            <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">Goals Logged</span>
+            <Target size={14} className="text-[#00f3ff]" />
+            <span className="text-[10px] text-[#00f3ff] uppercase tracking-widest font-bold drop-shadow-[0_0_5px_#00f3ff]">Goals Logged</span>
           </div>
-          <span className="text-3xl font-light tracking-tight text-white z-10">{goals.length}</span>
+          <span className="text-3xl font-bold tracking-tight text-white z-10 drop-shadow-[0_0_8px_#fff]">{goals.length}</span>
         </motion.div>
         
-        <motion.div variants={itemVars} className="glass-card rounded-2xl p-5 flex flex-col justify-center relative group hover:shadow-[0_8px_32px_-8px_rgba(16,185,129,0.3)] transition-shadow duration-500">
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <motion.div variants={itemVars} className="cyber-card p-5 flex flex-col justify-center relative group hover:border-[#39ff14] hover:shadow-[0_0_15px_rgba(57,255,20,0.4)]">
           <div className="flex items-center gap-2 mb-2 z-10">
-             <div className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-            <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">Completed</span>
+             <div className="w-2 h-2 rounded-none bg-[#39ff14] shadow-[0_0_8px_#39ff14]" />
+            <span className="text-[10px] text-[#39ff14] uppercase tracking-widest font-bold drop-shadow-[0_0_5px_#39ff14]">Completed</span>
           </div>
-          <span className="text-3xl font-light tracking-tight text-emerald-50 z-10">{completed}</span>
+          <span className="text-3xl font-bold tracking-tight text-[#39ff14] z-10 drop-shadow-[0_0_8px_#39ff14]">{completed}</span>
         </motion.div>
 
-        <motion.div variants={itemVars} className="glass-card rounded-2xl p-5 flex flex-col justify-center relative group hover:shadow-[0_8px_32px_-8px_rgba(239,68,68,0.3)] transition-shadow duration-500">
-           <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <motion.div variants={itemVars} className="cyber-card p-5 flex flex-col justify-center relative group hover:border-[#ff003c] hover:shadow-[0_0_15px_rgba(255,0,60,0.4)]">
           <div className="flex items-center gap-2 mb-2 z-10">
-            <div className="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]" />
-            <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">Missed</span>
+            <div className="w-2 h-2 rounded-none bg-[#ff003c] shadow-[0_0_8px_#ff003c]" />
+            <span className="text-[10px] text-[#ff003c] uppercase tracking-widest font-bold drop-shadow-[0_0_5px_#ff003c]">Missed</span>
           </div>
-          <span className="text-3xl font-light tracking-tight text-red-50 z-10">{missed}</span>
+          <span className="text-3xl font-bold tracking-tight text-[#ff003c] z-10 drop-shadow-[0_0_8px_#ff003c]">{missed}</span>
         </motion.div>
 
-        <motion.div variants={itemVars} className="glass-card rounded-2xl p-5 flex flex-col justify-center relative group hover:shadow-[0_8px_32px_-8px_rgba(245,158,11,0.3)] transition-shadow duration-500">
-          <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <motion.div variants={itemVars} className="cyber-card p-5 flex flex-col justify-center relative group hover:border-[#fcee0a] hover:shadow-[0_0_15px_rgba(252,238,10,0.4)]">
           <div className="flex items-center gap-2 mb-2 z-10">
-             <Activity size={14} className="text-amber-400" />
-            <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">Tracked Apps</span>
+             <Activity size={14} className="text-[#fcee0a]" />
+            <span className="text-[10px] text-[#fcee0a] uppercase tracking-widest font-bold drop-shadow-[0_0_5px_#fcee0a]">Tracked Apps</span>
           </div>
-          <span className="text-3xl font-light tracking-tight text-white z-10">{avgScreenTimeStr}</span>
+          <span className="text-3xl font-bold tracking-tight text-white z-10 drop-shadow-[0_0_8px_#fff]">{avgScreenTimeStr}</span>
         </motion.div>
       </motion.div>
 
@@ -314,16 +318,16 @@ export default function Dashboard() {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.4 }}
-          className="lg:flex-1 h-[50vh] lg:h-full flex flex-col relative glass-card rounded-3xl overflow-hidden shadow-2xl"
+          className="lg:flex-1 h-[50vh] lg:h-full flex flex-col relative cyber-card overflow-hidden shadow-[0_0_30px_rgba(0,243,255,0.1)]"
         >
           <div className="absolute top-6 left-6 z-10 pointer-events-none">
-            <h2 className="text-lg font-medium tracking-tight text-white mb-1">Behavioral Graph</h2>
-            <p className="text-[11px] text-zinc-400 uppercase tracking-widest font-semibold">Mapping intentionality</p>
+            <h2 className="text-lg font-bold tracking-widest text-[#00f3ff] mb-1 cyber-glitch uppercase">Behavioral Graph</h2>
+            <p className="text-[11px] text-[#00f3ff]/60 uppercase tracking-widest font-bold">Mapping intentionality</p>
           </div>
           
           {loadingInitial ? (
             <div className="flex-1 flex items-center justify-center">
-              <Loader2 className="animate-spin text-zinc-600" size={32} />
+              <Loader2 className="animate-spin text-[#00f3ff]" size={32} />
             </div>
           ) : (
              <GraphVisualizer 
@@ -339,29 +343,31 @@ export default function Dashboard() {
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.5 }}
-          className="lg:w-[400px] h-[50vh] lg:h-full flex flex-col glass-card rounded-3xl overflow-hidden relative z-10 shadow-2xl"
+          className="lg:w-[400px] h-[50vh] lg:h-full flex flex-col cyber-card overflow-hidden relative z-10 shadow-[0_0_30px_rgba(255,0,60,0.1)]"
         >
           
-          <div className="flex p-3 gap-2 flex-shrink-0 bg-white/5 border-b border-white/5">
-            {['goals', 'report', 'simulator'].map((tab) => (
+          <div className="flex p-3 gap-2 flex-shrink-0 bg-[#050510] border-b border-[#00f3ff]/30 relative z-20">
+            {['goals', 'report', 'simulator', 'calendar'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => tab === 'simulator' ? navigate('/simulator') : setActiveTab(tab as any)}
-                className={`relative flex-1 py-2 px-3 rounded-xl text-[13px] font-semibold transition-colors flex items-center justify-center gap-2 z-10 ${
-                  activeTab === tab ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
+                className={`relative flex-1 py-2 px-3 text-[13px] font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-2 z-10 ${
+                  activeTab === tab ? 'text-white' : 'text-[#00f3ff]/50 hover:text-[#00f3ff]'
                 }`}
               >
                 {activeTab === tab && (
                   <motion.div
                     layoutId="activeTabIndicator"
-                    className="absolute inset-0 bg-white/10 border border-white/5 rounded-xl -z-10 shadow-[0_2px_10px_rgba(0,0,0,0.2)]"
+                    className="absolute inset-0 bg-[#ff003c]/20 border border-[#ff003c] -z-10 shadow-[0_0_15px_rgba(255,0,60,0.4)] clip-path-polygon"
+                    style={{ clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' }}
                     transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
                   />
                 )}
-                {tab === 'goals' && <Target size={14} />}
-                {tab === 'report' && <FileText size={14} />}
-                {tab === 'simulator' && <BarChart2 size={14} />}
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {tab === 'goals' && <Target size={14} className={activeTab === tab ? 'text-white' : ''} />}
+                {tab === 'report' && <FileText size={14} className={activeTab === tab ? 'text-white' : ''} />}
+                {tab === 'simulator' && <BarChart2 size={14} className={activeTab === tab ? 'text-white' : ''} />}
+                {tab === 'calendar' && <Calendar size={14} className={activeTab === tab ? 'text-white' : ''} />}
+                {tab}
               </button>
             ))}
           </div>
@@ -377,31 +383,40 @@ export default function Dashboard() {
                   className="space-y-6"
                 >
                   
+                  {/* Daily Ritual Block */}
+                  <DailyRitual goals={goals.filter(g => g.status === 'pending')} />
+
+                  {/* Reality Score */}
+                  <RealityScoreCard />
+
+                  {/* Streak Display */}
+                  <StreakDisplay />
+
                   {/* Embedded Goal Input */}
-                  <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-4 focus-within:bg-white/[0.05] focus-within:border-white/20 hover:border-white/[0.12] transition-colors relative isolate">
+                  <div className="bg-[#050510] border border-[#ff003c]/30 p-4 focus-within:border-[#ff003c] transition-colors relative isolate clip-path-polygon" style={{ clipPath: 'polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px)' }}>
                     <form onSubmit={handleSubmit} className="flex flex-col">
                       <textarea
-                        className="w-full bg-transparent text-white placeholder:text-zinc-600 border-none text-[14px] leading-relaxed focus:ring-0 resize-none outline-none pb-3"
-                        placeholder="Set a new intention..."
+                        className="w-full bg-transparent text-[#00f3ff] placeholder:text-[#00f3ff]/30 border-none text-[14px] leading-relaxed focus:ring-0 resize-none outline-none pb-3 font-mono"
+                        placeholder="Log a new tactical intention..."
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
                         rows={2}
                         required
                       />
-                      <div className="flex justify-between items-center border-t border-white/10 pt-3">
+                      <div className="flex justify-between items-center border-t border-[#ff003c]/30 pt-3">
                         <select
-                          className="bg-transparent text-[11px] tracking-wider uppercase font-semibold text-zinc-400 outline-none hover:text-zinc-200 transition-colors cursor-pointer appearance-none"
+                          className="bg-transparent text-[11px] tracking-wider uppercase font-bold text-[#fcee0a] outline-none hover:text-[#fcee0a]/80 transition-colors cursor-pointer appearance-none"
                           value={domain}
                           onChange={(e) => setDomain(e.target.value)}
                         >
-                          {DOMAINS.map((d) => <option key={d} value={d} className="bg-zinc-900">{d}</option>)}
+                          {DOMAINS.map((d) => <option key={d} value={d} className="bg-[#050510]">{d}</option>)}
                         </select>
                         <button
                           type="submit"
                           disabled={submitting || !content.trim()}
-                          className="bg-zinc-100 hover:bg-white text-zinc-900 px-5 py-2 rounded-full font-semibold text-[12px] flex items-center gap-2 transition-transform transform active:scale-95 disabled:opacity-50 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)]"
+                          className="cyber-btn danger px-5 py-2 font-bold text-[12px] flex items-center gap-2 transform active:scale-95 disabled:opacity-50"
                         >
-                          {submitting ? <Loader2 size={14} className="animate-spin" /> : 'Commit'}
+                          {submitting ? <Loader2 size={14} className="animate-spin" /> : 'Execute'}
                         </button>
                       </div>
                     </form>
@@ -410,42 +425,43 @@ export default function Dashboard() {
                   {/* Goals Feed */}
                   <motion.div variants={containerVars} initial="hidden" animate="show" className="space-y-3">
                     {loadingInitial ? (
-                      [1,2,3].map(i => <div key={i} className="h-24 bg-white/5 rounded-2xl animate-pulse" />)
+                      [1,2,3].map(i => <div key={i} className="h-24 bg-[#00f3ff]/10 border border-[#00f3ff]/20 animate-pulse" />)
                     ) : goals.length === 0 ? (
-                      <div className="text-center py-12 text-zinc-500 text-[13px] font-medium opacity-60">No intentions set. Start your journey.</div>
+                      <div className="text-center py-12 text-[#ff003c] font-mono text-[13px] uppercase tracking-widest opacity-80">No intentions set. Matrix empty.</div>
                     ) : (
                       goals.map((goal) => (
                         <motion.div 
                           variants={itemVars}
                           key={goal.id} 
-                          className="group relative bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.05] hover:border-white/10 rounded-2xl p-5 flex flex-col gap-3 transition-colors overflow-hidden"
+                          className="group relative bg-[#0a0a1a] hover:bg-[#0f0f2a] border border-[#00f3ff]/20 hover:border-[#00f3ff]/60 p-5 flex flex-col gap-3 transition-colors overflow-hidden"
+                          style={{ clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' }}
                         >
-                          <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-zinc-500/20 to-transparent group-hover:via-zinc-400/50 transition-colors"/>
+                          <div className="absolute top-0 left-0 w-1 h-full bg-[#00f3ff] group-hover:shadow-[0_0_10px_#00f3ff] transition-all"/>
                           <div className="flex justify-between items-start pl-2">
-                            <span className="text-[9px] uppercase font-bold tracking-[0.2em] text-zinc-500">{goal.domain}</span>
-                            <span className={`text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full ${
-                              goal.status === 'completed' ? 'text-emerald-400 bg-emerald-400/10' :
-                              goal.status === 'missed' ? 'text-red-400 bg-red-400/10' :
-                              'text-zinc-400 bg-white/5'
+                            <span className="text-[9px] uppercase font-bold tracking-[0.2em] text-[#fcee0a]">{goal.domain}</span>
+                            <span className={`text-[9px] uppercase font-bold tracking-widest px-2 py-0.5 ${
+                              goal.status === 'completed' ? 'text-[#39ff14] bg-[#39ff14]/10 border border-[#39ff14]/30 shadow-[0_0_5px_rgba(57,255,20,0.3)]' :
+                              goal.status === 'missed' ? 'text-[#ff003c] bg-[#ff003c]/10 border border-[#ff003c]/30 shadow-[0_0_5px_rgba(255,0,60,0.3)]' :
+                              'text-[#00f3ff] bg-[#00f3ff]/10 border border-[#00f3ff]/30'
                             }`}>
                               {goal.status}
                             </span>
                           </div>
-                          <p className="text-[14px] text-zinc-300 leading-relaxed font-light pl-2">{goal.content}</p>
+                          <p className="text-[14px] text-white leading-relaxed font-mono pl-2">{goal.content}</p>
                           
                           <div className="flex gap-2 pt-2 mt-1 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity pl-2">
                             {goal.status !== 'completed' && (
-                              <button onClick={() => updateStatus(goal.id, 'completed')} className="text-emerald-500 hover:text-emerald-300 bg-emerald-500/10 py-1.5 px-3 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1">
+                              <button onClick={() => updateStatus(goal.id, 'completed')} className="text-[#39ff14] hover:bg-[#39ff14]/20 bg-[#39ff14]/10 border border-[#39ff14]/50 py-1.5 px-3 text-[11px] font-bold uppercase transition-colors flex items-center gap-1">
                                 <CheckCircle2 size={12}/> Done
                               </button>
                             )}
                             {goal.status !== 'missed' && (
-                              <button onClick={() => updateStatus(goal.id, 'missed')} className="text-red-500 hover:text-red-300 bg-red-500/10 py-1.5 px-3 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1">
+                              <button onClick={() => updateStatus(goal.id, 'missed')} className="text-[#ff003c] hover:bg-[#ff003c]/20 bg-[#ff003c]/10 border border-[#ff003c]/50 py-1.5 px-3 text-[11px] font-bold uppercase transition-colors flex items-center gap-1">
                                 <XCircle size={12}/> Missed
                               </button>
                             )}
                              {goal.status !== 'pending' && (
-                              <button onClick={() => updateStatus(goal.id, 'pending')} className="text-zinc-400 hover:text-zinc-200 bg-white/5 py-1.5 px-3 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1 ml-auto">
+                              <button onClick={() => updateStatus(goal.id, 'pending')} className="text-[#00f3ff] hover:bg-[#00f3ff]/20 bg-[#00f3ff]/10 border border-[#00f3ff]/50 py-1.5 px-3 text-[11px] font-bold uppercase transition-colors flex items-center gap-1 ml-auto">
                                 <Clock size={12}/> Reset
                               </button>
                             )}
@@ -465,6 +481,18 @@ export default function Dashboard() {
                   exit={{ opacity: 0, x: -20 }}
                 >
                   <RealityReport />
+                </motion.div>
+              )}
+              
+              {activeTab === 'calendar' && (
+                <motion.div 
+                  key="calendar"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  className="h-full"
+                >
+                  <HeatMapCalendar />
                 </motion.div>
               )}
             </AnimatePresence>

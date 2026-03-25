@@ -6,7 +6,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import Dashboard from './pages/Dashboard';
 import SimulatorPage from './pages/SimulatorPage';
+import Tracker from './pages/Tracker';
 import OfflineBanner from './components/OfflineBanner';
+import ChatCoach from './components/ChatCoach';
 
 // Wrapper component to use hooks inside AuthProvider context
 function AppContent() {
@@ -56,8 +58,17 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/tracker"
+          element={
+            <ProtectedRoute>
+              <Tracker />
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
+      <ChatCoach />
     </>
   );
 }

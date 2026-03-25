@@ -57,7 +57,7 @@ router.post('/test', authMiddleware, async (req: Request, res: Response): Promis
     userId,
     '🧪 Test Notification',
     'If you see this, push notifications are working! Your nightly report will arrive at 9 PM IST.',
-    { tab: 'report', test: true }
+    { data: { tab: 'report', test: true }, tag: 'test-push' }
   );
 
   if (sent) {

@@ -4,6 +4,8 @@ import { supabaseAdmin } from '../middleware/auth';
 import { membrain } from '../services/MembrainClient';
 import { sendPushToUser } from '../services/PushService';
 
+import { computeWeeklyRealityScore } from '../services/RealityScoreEngine';
+
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 function getWeekTag(): string {
@@ -85,7 +87,7 @@ async function runNightlyReport(): Promise<void> {
           userId,
           '🧠 Your Nightly Report',
           insightBody,
-          { tab: 'report', week: weekTag }
+          { data: { tab: 'report', week: weekTag }, tag: 'nightly-report' }
         );
 
         if (sent) {
@@ -118,4 +120,62 @@ export function registerNightlyJob(): void {
   });
 
   console.log('📅 Nightly report cron registered (15:00 UTC / 9:00 PM IST)');
+
+  // ── Sunday Reality Score push (14:00 UTC = 7:30 PM IST) ──────────
+  cron.schedule('0 14 * * 0', () => {
+    runSundayScorePush().catch(err =>
+      console.error('[SundayScore] Top-level error:', (err as Error).message)
+    );
+  }, { timezone: 'UTC' });
+
+  console.log('📊 Sunday Reality Score cron registered (14:00 UTC / 7:30 PM IST)');
+}
+
+async function runSundayScorePush(): Promise<void> {
+  console.log(`[SundayScore] Computing weekly scores at ${new Date().toISOString()}`);
+
+  const { data: subscribers } = await supabaseAdmin
+    .from('push_subscriptions')
+    .select('user_id');
+
+  if (!subscribers || subscribers.length === 0) return;
+
+  const weekTag = getWeekTag();
+  const uniqueIds = [...new Set(subscribers.map(s => s.user_id))];
+
+  for (const userId of uniqueIds) {
+    try {
+      const result = await computeWeeklyRealityScore(userId, weekTag);
+
+      // Store in weekly_scores
+      await supabaseAdmin.from('weekly_scores').upsert(
+        {
+          user_id: userId,
+          week_tag: weekTag,
+          score: result.score,
+          grade: result.grade,
+          breakdown: result.breakdown,
+          insight: result.insight,
+          trend: result.trend,
+          computed_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,week_tag' }
+      );
+
+      // Send push
+      await sendPushToUser(
+        userId,
+        `📊 Reality Score: ${result.score}/100 (Grade ${result.grade})`,
+        result.insight,
+        {
+          tag: 'weekly-score',
+          actions: [{ action: 'view-score', title: 'View breakdown' }],
+        }
+      );
+    } catch (err) {
+      console.error(`[SundayScore] Error for ${userId}:`, (err as Error).message);
+    }
+  }
+
+  console.log(`[SundayScore] Done for ${uniqueIds.length} users.`);
 }
