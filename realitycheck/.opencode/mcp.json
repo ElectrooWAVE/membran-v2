@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "mem-brain": {
+      "type": "sse",
+      "url": "http://localhost:8100/mcp",
+      "headers": {
+        "X-API-Key": "mb_live_RP-MNjUM0a_VlqUUejiYLQyTn51ITmLS4Bdk385tjug" 
+      }
+    }
+  }
+}
